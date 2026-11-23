@@ -1,4 +1,5 @@
-import type { ResumeBlock, ResumeFormatting, ResumePreset, ResumeProfile } from '../types.js'
+import type { BlockType, ResumeBlock, ResumeFormatting, ResumePreset, ResumeProfile } from '../types.js'
+import { defaultSectionOrder } from '../types.js'
 import { isFormatting, standardFormatting } from '../formatting.js'
 import { captureResume, copyBlock, hasPresetChanges, isPresetNameAvailable } from './resumeSnapshots.js'
 import { createSampleData } from '../data/sampleResume.js'
@@ -11,6 +12,7 @@ export interface BuilderState {
   presetId: string | null
   selectedIds: string[]
   formatting: ResumeFormatting
+  sectionOrder: BlockType[]
   modified: boolean
 }
 
@@ -22,6 +24,7 @@ export type BuilderAction =
   | { type: 'saveProfile'; profile: ResumeProfile }
   | { type: 'setFormatting'; formatting: ResumeFormatting }
   | { type: 'placeBlock'; id: string; index: number }
+  | { type: 'moveSection'; section: BlockType; index: number }
   | { type: 'removeBlock'; id: string }
   | { type: 'createPreset'; id: string; name: string; description: string }
   | { type: 'updatePreset' }
@@ -43,6 +46,7 @@ export function createInitialState(): BuilderState {
     presetId: null,
     selectedIds: [],
     formatting: { ...standardFormatting },
+    sectionOrder: [...defaultSectionOrder],
     modified: false,
   }
 }
@@ -110,8 +114,16 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
         resumeBlocks: preset.blocks.map(copyBlock),
         profile: { ...preset.profile },
         formatting: { ...preset.formatting },
+        sectionOrder: [...preset.sectionOrder],
         modified: false,
       }
+    }
+    case 'moveSection': {
+      if (!state.sectionOrder.includes(action.section) || !Number.isInteger(action.index)) return state
+      const sectionOrder = state.sectionOrder.filter((type) => type !== action.section)
+      sectionOrder.splice(Math.max(0, Math.min(action.index, sectionOrder.length)), 0, action.section)
+      if (sectionOrder.every((type, index) => type === state.sectionOrder[index])) return state
+      return markPresetChanges({ ...state, sectionOrder })
     }
     case 'toggleBlock': {
       if (state.selectedIds.includes(action.id)) return removeFromResume(state, action.id)

@@ -18,7 +18,8 @@ import { StorageNotice } from './components/StorageNotice'
 import { TailoringDialog } from './components/TailoringDialog'
 import { useWorkspace } from './state/useWorkspace'
 import { usePrintTitle } from './state/usePrintTitle'
-import type { ResumeBlock, ResumePreset, ResumeProfile } from './types'
+import type { BlockType, ResumeBlock, ResumePreset, ResumeProfile } from './types'
+import { blockLabels } from './types'
 import { samplePresetIds } from './data/sampleResume'
 
 type Editor = { type: 'block'; block: ResumeBlock | null } | { type: 'profile' }
@@ -102,11 +103,20 @@ export default function App() {
     if (block) setAnnouncement(`${block.title} placed at position ${index + 1} in ${block.type === 'project' ? 'projects' : block.type}.`)
   }
 
+  function moveSection(section: BlockType, index: number) {
+    dispatch({ type: 'moveSection', section, index })
+    setAnnouncement(`${blockLabels[section]} section moved to position ${index + 1}.`)
+  }
+
   function finishDrag(event: DragEndEvent) {
     setActiveDrag(null)
     const { source, target } = event.operation
     if (event.canceled || !source || !target) {
       setAnnouncement('Drag cancelled. Your resume is unchanged.')
+      return
+    }
+    if (source.data.kind === 'section-order') {
+      if (target.data.kind === 'section-order' && isSortable(source)) moveSection(source.data.section, source.index)
       return
     }
     const block = (source.data.kind === 'library-block' ? state.blocks : state.resumeBlocks).find((item) => item.id === source.data.blockId)
@@ -173,11 +183,19 @@ export default function App() {
             </div>
             <PageFitNotice fit={pageFit} formatting={state.formatting} />
             <div className="paper-surround">
-              <ResumePreview profile={state.profile} blocks={selectedBlocks} formatting={state.formatting} onRemoveBlock={toggleBlock} onMoveBlock={placeBlock} activeBlock={activeDrag?.block ?? null} />
+              <ResumePreview profile={state.profile} blocks={selectedBlocks} formatting={state.formatting} sectionOrder={state.sectionOrder} onRemoveBlock={toggleBlock} onMoveBlock={placeBlock} activeBlock={activeDrag?.block ?? null} />
             </div>
-            <p className="canvas-caption"><Icon name="grip" size={14} /> Drag handles to reorder within a section, or use the up/down buttons.</p>
+            <p id="block-drag-help" className="canvas-caption"><Icon name="grip" size={14} /> Drag the blue handles to move blocks. Rearrange whole sections in Section order.</p>
           </section>
           <BuilderTools
+            sectionOrder={state.sectionOrder}
+            sectionCounts={{
+              education: selectedBlocks.filter((block) => block.type === 'education').length,
+              experience: selectedBlocks.filter((block) => block.type === 'experience').length,
+              project: selectedBlocks.filter((block) => block.type === 'project').length,
+              skills: selectedBlocks.filter((block) => block.type === 'skills').length,
+            }}
+            onMoveSection={moveSection}
             formatting={state.formatting}
             onFormattingChange={(formatting) => dispatch({ type: 'setFormatting', formatting })}
             onReset={() => { if (activePreset) setEditor({ type: 'switch-preset', target: activePreset, restore: true }) }}
@@ -207,6 +225,7 @@ export default function App() {
       {editor?.type === 'tailor' && <TailoringDialog
         blocks={[...selectedBlocks, ...state.blocks.filter((block) => !state.selectedIds.includes(block.id))]}
         currentBlocks={selectedBlocks}
+        sectionOrder={state.sectionOrder}
         onApply={(ids) => {
           dispatch({ type: 'applyTailoring', ids })
           setEditor(null)
@@ -236,7 +255,7 @@ export default function App() {
         onClose={() => setEditor(null)}
       />}
     </div>
-    <PrintResume profile={state.profile} blocks={selectedBlocks} formatting={state.formatting} onPageFitChange={setPageFit} />
+    <PrintResume profile={state.profile} blocks={selectedBlocks} formatting={state.formatting} sectionOrder={state.sectionOrder} onPageFitChange={setPageFit} />
     </DragDropProvider>
   )
 }

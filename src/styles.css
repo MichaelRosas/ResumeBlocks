@@ -229,3 +229,32 @@ h1, h2, h3, h4, p { margin: 0; }
 @media (max-width: 760px) { .storage-notice { flex-direction: column; align-items: start; gap: 12px; } }
 @media (max-width: 760px) { .resume-drag-handle { left: -22px; width: 17px; } .resume-order-actions { right: -18px; opacity: 1; } .resume-order-actions button { width: 16px; } .canvas-caption { align-items: start; line-height: 1.6; } }
 @media (hover: none) { .resume-order-actions { opacity: 1; } }
+
+/* Library organization and explicit drag affordances. */
+.block-sort { display: grid; gap: 7px; margin: 0 0 16px; font-size: 14px; color: #d9e6f1; }
+.block-sort select { min-width: 0; width: 100%; padding: 10px 8px; border: 1px solid #678297; border-radius: 6px; background: #1f3446; color: white; font-size: 14px; }
+.block-date { font-size: 12px; color: #526c80; }
+.library-drag-handle { width: 38px; align-content: center; gap: 4px; background: #d5eafd; color: #175c97; border-color: #89b7df; }
+.library-drag-handle span { font-size: 10px; font-weight: 650; }
+.library-drag-handle:disabled { color: #637b8e; background: #e4edf4; }
+.library-drag-handle:active, .resume-drag-handle:active, .section-drag-handle:active { cursor: grabbing; }
+.is-drag-source { opacity: .55; }
+.paper-surround { position: relative; }
+.drag-placement-hint { position: absolute; top: 4px; left: 8px; right: 8px; z-index: 5; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid #3b82bd; border-radius: 6px; background: #dceeff; color: #174d79; font-size: 14px; line-height: 1.5; }
+.resume-page .resume-drag-handle { left: calc(-23px / var(--preview-scale)); width: calc(20px / var(--preview-scale)); height: calc(24px / var(--preview-scale)); border: 1px solid #3b82bd; background: #dceeff; color: #15578e; z-index: 2; }
+.resume-page .resume-drag-handle svg { width: calc(16px / var(--preview-scale)); height: calc(18px / var(--preview-scale)); }
+.resume-page .resume-drag-handle:hover { background: #badcfa; border-color: #15578e; }
+.resume-page .is-section-drag-active { background: #eef7ff; outline: 2px dashed #3b82bd; outline-offset: 7px; border-radius: 2px; }
+.resume-page .is-section-drop-target { background: #deefff; outline-style: solid; }
+.resume-page .is-block-drop-target:not(.is-drag-source) { outline: 2px solid #246faf; background: #e0effc; }
+.resume-page .is-block-drop-target:not(.is-drag-source)::before { content: ''; position: absolute; top: -6px; left: 0; right: 0; height: 3px; border-radius: 2px; background: #1769b2; }
+.section-order-panel { padding: 18px 12px; }
+.section-order-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.section-order-row { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) 24px 24px; gap: 4px; align-items: center; padding: 6px 3px; border: 1px solid #cbdce9; border-radius: 6px; background: #f7fafc; }
+.section-order-label { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.section-order-label small { display: block; color: #637b8e; margin-top: 3px; font-size: 12px; font-weight: 400; }
+.section-drag-handle, .section-move-button { display: grid; place-items: center; width: 24px; height: 32px; padding: 0; border-radius: 4px; border: 1px solid #a6c5df; background: #e3f0fc; color: #175c97; }
+.section-drag-handle { width: 28px; cursor: grab; touch-action: none; user-select: none; }
+.section-move-button:hover:not(:disabled) { background: #c6e2fb; }
+.section-move-button:disabled { background: #eef2f5; border-color: #d9e2e9; color: #9aabb9; }
+.is-section-order-target:not(.is-drag-source) { outline: 2px solid #246faf; outline-offset: 2px; background: #dceeff; }

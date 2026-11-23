@@ -1,6 +1,6 @@
-import type { ResumeBlock, ResumeFormatting, ResumePreset, ResumeProfile, ResumeSnapshot } from '../types.js'
+import type { BlockType, ResumeBlock, ResumeFormatting, ResumePreset, ResumeProfile, ResumeSnapshot } from '../types.js'
 import { sameFormatting, standardFormatting } from '../formatting.js'
-import { getBlockContentFormat } from '../types.js'
+import { defaultSectionOrder, getBlockContentFormat } from '../types.js'
 
 export function copyBlock(block: ResumeBlock): ResumeBlock {
   return { ...block, bullets: [...block.bullets] }
@@ -11,6 +11,7 @@ export function captureResume(state: {
   selectedIds: string[]
   profile: ResumeProfile
   formatting: ResumeFormatting
+  sectionOrder: BlockType[]
 }): ResumeSnapshot {
   return {
     blocks: state.selectedIds.flatMap((id) => {
@@ -19,11 +20,14 @@ export function captureResume(state: {
     }),
     profile: { ...state.profile },
     formatting: { ...state.formatting },
+    sectionOrder: [...state.sectionOrder],
   }
 }
 
 export function hasPresetChanges(snapshot: ResumeSnapshot, preset: ResumePreset | undefined): boolean {
-  if (!preset) return snapshot.blocks.length > 0 || !sameFormatting(snapshot.formatting, standardFormatting) || Object.values(snapshot.profile).some((value) => value.trim().length > 0)
+  const orderChanged = snapshot.sectionOrder.some((type, index) => type !== (preset?.sectionOrder ?? defaultSectionOrder)[index])
+  if (!preset) return orderChanged || snapshot.blocks.length > 0 || !sameFormatting(snapshot.formatting, standardFormatting) || Object.values(snapshot.profile).some((value) => value.trim().length > 0)
+  if (orderChanged) return true
   if (!sameFormatting(snapshot.formatting, preset.formatting) || snapshot.blocks.length !== preset.blocks.length) return true
   if ((Object.keys(snapshot.profile) as (keyof ResumeProfile)[]).some((key) => snapshot.profile[key] !== preset.profile[key])) return true
   return snapshot.blocks.some((block, index) => {

@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { EditorDialog } from './EditorDialog'
-import { MAX_JOB_DESCRIPTION, orderBySection, parseTailoringRequest, parseTailoringResult, sectionOrder } from '../tailoring'
+import { MAX_JOB_DESCRIPTION, orderBySection, parseTailoringRequest, parseTailoringResult } from '../tailoring'
 import type { TailoringResult } from '../tailoring'
 import { blockLabels } from '../types'
-import type { ResumeBlock } from '../types'
+import type { BlockType, ResumeBlock } from '../types'
 import { copyBlock } from '../state/resumeSnapshots'
 import { ResumeBlockBody } from './ResumeDocument'
 
 interface Props {
+  sectionOrder: BlockType[]
   blocks: ResumeBlock[]
   currentBlocks: ResumeBlock[]
   onApply: (ids: string[]) => void
   onClose: () => void
 }
 
-export function TailoringDialog({ blocks, currentBlocks, onApply, onClose }: Props) {
+export function TailoringDialog({ blocks, currentBlocks, sectionOrder, onApply, onClose }: Props) {
   const [candidates] = useState(() => blocks.map(copyBlock))
-  const [current] = useState(() => orderBySection(currentBlocks.map(copyBlock)))
+  const [current] = useState(() => orderBySection(currentBlocks.map(copyBlock), sectionOrder))
   const [description, setDescription] = useState('')
   const [result, setResult] = useState<TailoringResult | null>(null)
   const [included, setIncluded] = useState<string[]>([])
@@ -76,7 +77,7 @@ export function TailoringDialog({ blocks, currentBlocks, onApply, onClose }: Pro
     const block = candidates.find((block) => block.id === item.blockId)
     return block ? [block] : []
   }) ?? []
-  const choices = orderBySection([...recommended, ...candidates.filter((block) => !recommended.some((item) => item.id === block.id))])
+  const choices = orderBySection([...recommended, ...candidates.filter((block) => !recommended.some((item) => item.id === block.id))], sectionOrder)
   const proposed = choices.filter((block) => included.includes(block.id))
   const additions = proposed.filter((block) => !current.some((item) => item.id === block.id)).length
   const removals = current.filter((block) => !included.includes(block.id)).length

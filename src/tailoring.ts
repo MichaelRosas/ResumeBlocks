@@ -1,7 +1,8 @@
-import type { ResumeBlock } from './types.js'
+import { defaultSectionOrder } from './types.js'
+import type { BlockType, ResumeBlock } from './types.js'
 
 export const MAX_JOB_DESCRIPTION = 12_000
-export const sectionOrder = ['education', 'experience', 'project', 'skills'] as const
+export const sectionOrder = defaultSectionOrder
 
 export interface TailoringRequest {
   jobDescription: string
@@ -72,6 +73,6 @@ export function parseTailoringResult(value: unknown, blocks: ResumeBlock[]): Tai
   return { summary: value.summary, recommendations }
 }
 
-export function orderBySection(blocks: ResumeBlock[]): ResumeBlock[] {
-  return sectionOrder.flatMap((type) => blocks.filter((block) => block.type === type))
+export function orderBySection(blocks: ResumeBlock[], order: readonly BlockType[] = sectionOrder): ResumeBlock[] {
+  return order.flatMap((type) => blocks.filter((block) => block.type === type))
 }

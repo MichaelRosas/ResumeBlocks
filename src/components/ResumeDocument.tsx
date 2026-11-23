@@ -1,5 +1,5 @@
 import type { Ref } from 'react'
-import type { ResumeBlock, ResumeFormatting, ResumeProfile } from '../types'
+import type { BlockType, ResumeBlock, ResumeFormatting, ResumeProfile } from '../types'
 import { blockLabels, getBlockContentFormat } from '../types'
 import { resumeStyles } from './resumeStyles'
 
@@ -32,16 +32,17 @@ export function ResumeBlockContent({ block }: { block: ResumeBlock }) {
   )
 }
 
-export function ResumeDocument({ profile, blocks, formatting, elementRef }: {
+export function ResumeDocument({ profile, blocks, formatting, sectionOrder, elementRef }: {
   profile: ResumeProfile
   blocks: ResumeBlock[]
   formatting: ResumeFormatting
+  sectionOrder: BlockType[]
   elementRef?: Ref<HTMLElement>
 }) {
   return (
     <article ref={elementRef} className="resume-document" style={resumeStyles(formatting)} aria-label="Printable resume">
       <ResumeHeader profile={profile} />
-      {(['education', 'experience', 'project', 'skills'] as const).map((type) => {
+      {sectionOrder.map((type) => {
         const sectionBlocks = blocks.filter((block) => block.type === type)
         if (!sectionBlocks.length) return null
         return <section key={type} className="resume-section">

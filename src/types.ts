@@ -1,4 +1,11 @@
 export type BlockType = 'education' | 'experience' | 'project' | 'skills'
+export const defaultSectionOrder: readonly BlockType[] = ['education', 'experience', 'project', 'skills']
+
+export function isSectionOrder(value: unknown): value is BlockType[] {
+  return Array.isArray(value) && value.length === defaultSectionOrder.length
+    && new Set(value).size === value.length
+    && value.every((type) => defaultSectionOrder.includes(type))
+}
 export type BlockContentFormat = 'bullets' | 'paragraphs'
 
 export interface ResumeBlock {
@@ -36,6 +43,7 @@ export interface ResumeSnapshot {
   blocks: ResumeBlock[]
   profile: ResumeProfile
   formatting: ResumeFormatting
+  sectionOrder: BlockType[]
 }
 
 export interface ResumePreset extends ResumeSnapshot {

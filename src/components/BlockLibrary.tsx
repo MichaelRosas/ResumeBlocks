@@ -4,6 +4,8 @@ import { blockLabels } from '../types'
 import type { ResumeBlock, ResumePreset } from '../types'
 import { Icon } from './Icon'
 import { LibraryBlockCard } from './LibraryBlockCard'
+import { sortBlocks } from '../state/blockSorting'
+import type { BlockSort } from '../state/blockSorting'
 
 interface BlockLibraryProps {
   blocks: ResumeBlock[]
@@ -22,15 +24,16 @@ interface BlockLibraryProps {
 
 export function BlockLibrary({ blocks, selectedIds, presets, activePresetId, onToggleBlock, onSelectPreset, onCreateBlock, onEditBlock, draggingFromResume, onManagePreset, onLoadSampleData, canLoadSampleData }: BlockLibraryProps) {
   const [search, setSearch] = useState('')
+  const [sort, setSort] = useState<BlockSort>('date-desc')
   const { ref, isDropTarget } = useDroppable({
     id: 'block-library',
     accept: (source) => source.data.kind === 'resume-block',
     data: { kind: 'library' },
   })
   const query = search.trim().toLowerCase()
-  const filteredBlocks = blocks.filter((block) =>
+  const filteredBlocks = sortBlocks(blocks.filter((block) =>
     `${block.title} ${block.subtitle} ${blockLabels[block.type]} ${block.bullets.join(' ')}`.toLowerCase().includes(query),
-  )
+  ), sort)
 
   return (
     <aside ref={ref} className={`library ${isDropTarget ? 'is-library-drop-target' : ''}`} aria-label="Block library and presets">
@@ -41,6 +44,14 @@ export function BlockLibrary({ blocks, selectedIds, presets, activePresetId, onT
 
       <div className="library-heading"><h2>Stored blocks</h2><span className="count">{blocks.length}</span></div>
       <label className="search-field"><Icon name="search" size={17} /><input type="search" aria-label="Search blocks" placeholder="Search your blocks…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+      <label className="block-sort">Sort blocks
+        <select value={sort} onChange={(event) => setSort(event.target.value as BlockSort)}>
+          <option value="date-desc">Date (newest first)</option>
+          <option value="date-asc">Date (oldest first)</option>
+          <option value="category">Category</option>
+          <option value="title">Title (A–Z)</option>
+        </select>
+      </label>
       <button type="button" className="add-block-button" data-editor-fallback onClick={() => { setSearch(''); onCreateBlock() }}><Icon name="plus" size={17} /> Add new block</button>
       {draggingFromResume && <p className="library-drop-hint">Drop here to remove from the resume and keep in your library.</p>}
 

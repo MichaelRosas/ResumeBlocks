@@ -84,6 +84,6 @@ test('invalid saved preset formatting and future versions use explicit recovery'
   const state = populatedState()
   const invalid = { ...state, presets: [{ ...state.presets[0], formatting: { ...custom, fontSize: 200 } }] }
   assert.equal(decodeWorkspace(JSON.stringify({ version: 3, state: invalid })).issue, 'unreadable')
-  assert.equal(decodeWorkspace(JSON.stringify({ version: 4, state })).issue, 'unreadable')
+  assert.equal(decodeWorkspace(JSON.stringify({ version: 5, state })).issue, 'unreadable')
   assert.equal(decodeWorkspace('{invalid').issue, 'unreadable')
 })

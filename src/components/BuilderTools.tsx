@@ -1,8 +1,30 @@
 import { Icon } from './Icon'
+import { SectionOrderPanel } from './SectionOrderPanel'
 import { FormattingPanel } from './FormattingPanel'
-import type { ResumeFormatting } from '../types'
+import type { BlockType, ResumeFormatting } from '../types'
 
-export function BuilderTools({ formatting, onFormattingChange, onReset, onEditProfile, onCreatePreset, onUpdatePreset, canUpdatePreset, onExport, canExport, onTailor, canTailor }: { formatting: ResumeFormatting; onFormattingChange: (formatting: ResumeFormatting) => void; onReset: () => void; onEditProfile: () => void; onCreatePreset: () => void; onUpdatePreset: () => void; canUpdatePreset: boolean; onExport: () => void; canExport: boolean; onTailor: () => void; canTailor: boolean }) {
+interface BuilderToolsProps {
+  sectionOrder: BlockType[]
+  sectionCounts: Record<BlockType, number>
+  onMoveSection: (type: BlockType, index: number) => void
+  formatting: ResumeFormatting
+  onFormattingChange: (formatting: ResumeFormatting) => void
+  onReset: () => void
+  onEditProfile: () => void
+  onCreatePreset: () => void
+  onUpdatePreset: () => void
+  canUpdatePreset: boolean
+  onExport: () => void
+  canExport: boolean
+  onTailor: () => void
+  canTailor: boolean
+}
+
+export function BuilderTools({
+  sectionOrder, sectionCounts, onMoveSection, formatting, onFormattingChange,
+  onReset, onEditProfile, onCreatePreset, onUpdatePreset, canUpdatePreset,
+  onExport, canExport, onTailor, canTailor,
+}: BuilderToolsProps) {
   return (
     <aside className="builder-tools" aria-label="Resume tools">
       <section className="tools-card preset-tools">
@@ -16,6 +38,7 @@ export function BuilderTools({ formatting, onFormattingChange, onReset, onEditPr
         <button type="button" className="export-pdf-button" disabled={!canExport} onClick={onExport}><Icon name="download" size={18} /> Export PDF</button>
         <button type="button" className="tailor-button" disabled={!canTailor} onClick={onTailor}><Icon name="sparkle" size={18} /> Tailor to a job</button>
       </section>
+      <SectionOrderPanel sectionOrder={sectionOrder} counts={sectionCounts} onMove={onMoveSection} />
       <FormattingPanel formatting={formatting} onChange={onFormattingChange} />
       <button className="reset-button" type="button" disabled={!canUpdatePreset} onClick={onReset}><Icon name="reset" size={15} /> Restore saved preset</button>
     </aside>

@@ -1,4 +1,4 @@
-import { blockLabels } from '../types.js'
+import { blockLabels, defaultSectionOrder, isSectionOrder } from '../types.js'
 import type { ResumeBlock, ResumePreset, ResumeProfile } from '../types.js'
 import { formattingFromCompact, isFormatting } from '../formatting.js'
 import { createInitialState, markPresetChanges } from './builder.js'
@@ -6,7 +6,7 @@ import type { BuilderState } from './builder.js'
 import { copyBlock } from './resumeSnapshots.js'
 
 export const WORKSPACE_STORAGE_KEY = 'resumeblocks.workspace'
-const WORKSPACE_VERSION = 3
+const WORKSPACE_VERSION = 4
 
 export type LoadIssue = 'unreadable' | 'unavailable'
 export type SaveStatus = 'saving' | 'saved' | 'error' | 'blocked'
@@ -58,8 +58,8 @@ interface LegacyPreset {
 
 type CoreState = Pick<BuilderState, 'blocks' | 'profile' | 'selectedIds' | 'modified'> & Record<string, unknown>
 type LegacyState = CoreState & { compact: boolean; presets: LegacyPreset[]; presetId: string }
-type PreviousPreset = Omit<ResumePreset, 'formatting'> & { compact: boolean }
-type PreviousState = Omit<BuilderState, 'formatting' | 'presets'> & { compact: boolean; presets: PreviousPreset[] }
+type PreviousPreset = Omit<ResumePreset, 'formatting' | 'sectionOrder'> & { compact: boolean }
+type PreviousState = Omit<BuilderState, 'formatting' | 'presets' | 'sectionOrder'> & { compact: boolean; presets: PreviousPreset[] }
 
 function isLegacyPreset(value: unknown): value is LegacyPreset {
   return isRecord(value)
@@ -82,14 +82,14 @@ function uniqueBlockIds(blocks: ResumeBlock[]): boolean {
   return new Set(blocks.map((block) => block.id)).size === blocks.length
 }
 
-function isSnapshotContent(value: unknown): value is Omit<ResumePreset, 'formatting'> & Record<string, unknown> {
+function isSnapshotContent(value: unknown): value is Omit<ResumePreset, 'formatting' | 'sectionOrder'> & Record<string, unknown> {
   return isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.name)
     && typeof value.description === 'string' && isProfile(value.profile)
     && Array.isArray(value.blocks) && value.blocks.every(isBlock) && uniqueBlockIds(value.blocks)
 }
 
 function isPreset(value: unknown): value is ResumePreset {
-  return isSnapshotContent(value) && isFormatting(value.formatting)
+  return isSnapshotContent(value) && isFormatting(value.formatting) && isSectionOrder(value.sectionOrder)
 }
 
 function isPreviousPreset(value: unknown): value is PreviousPreset {
@@ -108,6 +108,7 @@ function validReferences(value: { presets: { id: string }[]; resumeBlocks: Resum
 function isWorkspace(value: unknown): value is BuilderState {
   if (!isCoreState(value)
     || !isFormatting(value.formatting)
+    || !isSectionOrder(value.sectionOrder)
     || !Array.isArray(value.resumeBlocks) || !value.resumeBlocks.every(isBlock) || !uniqueBlockIds(value.resumeBlocks)
     || !Array.isArray(value.presets) || !value.presets.every(isPreset)) return false
   return validReferences({ presets: value.presets, resumeBlocks: value.resumeBlocks, selectedIds: value.selectedIds, presetId: value.presetId })
@@ -147,10 +148,11 @@ function migrateWorkspace(legacy: LegacyState): BuilderState {
     selectedIds: [...legacy.selectedIds],
     profile: { ...legacy.profile },
     formatting: formattingFromCompact(legacy.compact),
+    sectionOrder: [...defaultSectionOrder],
     presetId: legacy.presetId,
     modified: legacy.modified,
     presets: legacy.presets.map(({ blockIds, ...preset }) => ({
-      ...preset, blocks: copySelection(blockIds), profile: { ...legacy.profile }, formatting: formattingFromCompact(false),
+      ...preset, blocks: copySelection(blockIds), profile: { ...legacy.profile }, formatting: formattingFromCompact(false), sectionOrder: [...defaultSectionOrder],
     })),
   })
 }
@@ -160,7 +162,8 @@ function migratePreviousWorkspace(previous: PreviousState): BuilderState {
   return markPresetChanges({
     ...state,
     formatting: formattingFromCompact(compact),
-    presets: presets.map(({ compact: presetCompact, ...preset }) => ({ ...preset, formatting: formattingFromCompact(presetCompact) })),
+    sectionOrder: [...defaultSectionOrder],
+    presets: presets.map(({ compact: presetCompact, ...preset }) => ({ ...preset, formatting: formattingFromCompact(presetCompact), sectionOrder: [...defaultSectionOrder] })),
   })
 }
 
@@ -170,6 +173,13 @@ export function decodeWorkspace(raw: string | null): LoadedWorkspace {
     const saved: unknown = JSON.parse(raw)
     if (isRecord(saved) && saved.version === WORKSPACE_VERSION && isWorkspace(saved.state)) {
       return { state: markPresetChanges(saved.state), issue: null }
+    }
+    if (isRecord(saved) && saved.version === 3 && isRecord(saved.state) && Array.isArray(saved.state.presets)) {
+      const state = {
+        ...saved.state, sectionOrder: [...defaultSectionOrder],
+        presets: saved.state.presets.map((preset: unknown) => isRecord(preset) ? { ...preset, sectionOrder: [...defaultSectionOrder] } : preset),
+      }
+      if (isWorkspace(state)) return { state: markPresetChanges(state), issue: null }
     }
     if (isRecord(saved) && saved.version === 2 && isPreviousWorkspace(saved.state)) {
       return { state: migratePreviousWorkspace(saved.state), issue: null }

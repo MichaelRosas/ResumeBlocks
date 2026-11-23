@@ -1,4 +1,5 @@
 import type { ResumeBlock, ResumePreset, ResumeProfile } from '../types.js'
+import { defaultSectionOrder } from '../types.js'
 import { standardFormatting } from '../formatting.js'
 
 export const samplePresetIds = ['sample-general', 'sample-frontend'] as const
@@ -63,12 +64,12 @@ export function createSampleData(): { blocks: ResumeBlock[]; profile: ResumeProf
     {
       id: samplePresetIds[0], name: 'Sample general resume', description: 'Fictional student resume',
       blocks: select(['sample-education', 'sample-internship', 'sample-campus', 'sample-tasks', 'sample-skills']),
-      profile: { ...profile }, formatting: { ...standardFormatting },
+      profile: { ...profile }, formatting: { ...standardFormatting }, sectionOrder: [...defaultSectionOrder],
     },
     {
       id: samplePresetIds[1], name: 'Sample front-end resume', description: 'Alternate content and formatting',
       blocks: select(['sample-education', 'sample-internship', 'sample-campus', 'sample-skills']),
-      profile: { ...profile }, formatting: { ...standardFormatting, font: 'arial', fontSize: 10.5, pageMargin: 0.65, headerAlignment: 'left' },
+      profile: { ...profile }, formatting: { ...standardFormatting, font: 'arial', fontSize: 10.5, pageMargin: 0.65, headerAlignment: 'left' }, sectionOrder: [...defaultSectionOrder],
     },
   ]
   return { blocks, profile, presets }

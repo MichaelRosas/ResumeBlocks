@@ -25,7 +25,7 @@ export function LibraryBlockCard({ block, included, onToggle, onEdit }: {
         aria-label={`Drag ${block.title} into resume`}
         title={included ? 'Already included in your resume' : 'Drag into your resume'}
         disabled={included}
-      ><Icon name="grip" size={19} /></button>
+      ><Icon name={included ? 'check' : 'grip'} size={20} /><span>{included ? 'Added' : 'Drag'}</span></button>
       <button
         type="button"
         className={`library-block ${included ? 'is-included' : ''}`}
@@ -37,6 +37,7 @@ export function LibraryBlockCard({ block, included, onToggle, onEdit }: {
           <span className="block-kind">{blockLabels[block.type]}</span>
           <strong>{block.title}</strong>
           <span className="block-subtitle">{block.subtitle}</span>
+          {block.date && <span className="block-date">{block.date}</span>}
         </span>
         <span className={`block-toggle ${included ? 'is-included' : ''}`}><Icon name={included ? 'check' : 'plus'} size={15} /></span>
       </button>

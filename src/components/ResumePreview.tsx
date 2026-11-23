@@ -1,6 +1,7 @@
 import { useDroppable } from '@dnd-kit/react'
 import { useSortable } from '@dnd-kit/react/sortable'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import type { BlockType, ResumeBlock, ResumeFormatting, ResumeProfile } from '../types'
 import { blockLabels } from '../types'
 import { Icon } from './Icon'
@@ -11,6 +12,7 @@ interface ResumePreviewProps {
   profile: ResumeProfile
   blocks: ResumeBlock[]
   formatting: ResumeFormatting
+  sectionOrder: BlockType[]
   onRemoveBlock: (id: string) => void
   onMoveBlock: (id: string, index: number) => void
   activeBlock: ResumeBlock | null
@@ -35,7 +37,7 @@ function SortableResumeBlock({ block, index, count, onRemove, onMove }: {
 
   return (
     <div ref={ref} className={`resume-block ${isDragSource ? 'is-drag-source' : ''} ${isDropTarget ? 'is-block-drop-target' : ''}`}>
-      <button ref={handleRef} className="resume-drag-handle" type="button" aria-label={`Reorder ${block.title}`} title="Drag to reorder; or use Space, arrow keys, and Space to drop"><Icon name="grip" size={16} /></button>
+      <button ref={handleRef} className="resume-drag-handle" type="button" aria-label={`Reorder ${block.title}`} aria-describedby="block-drag-help" title="Drag to reorder; or use Space, arrow keys, and Space to drop"><Icon name="grip" size={16} /></button>
       <div className="resume-order-actions">
         <button type="button" aria-label={`Move ${block.title} up`} title="Move up" disabled={index === 0} onClick={() => onMove(index - 1)}><Icon name="up" size={14} /></button>
         <button type="button" aria-label={`Move ${block.title} down`} title="Move down" disabled={index === count - 1} onClick={() => onMove(index + 1)}><Icon name="down" size={14} /></button>
@@ -71,7 +73,7 @@ function ResumeSection({ type, blocks, active, onRemoveBlock, onMoveBlock }: {
   )
 }
 
-export function ResumePreview({ profile, blocks, formatting, onRemoveBlock, onMoveBlock, activeBlock }: ResumePreviewProps) {
+export function ResumePreview({ profile, blocks, formatting, sectionOrder, onRemoveBlock, onMoveBlock, activeBlock }: ResumePreviewProps) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const documentRef = useRef<HTMLElement>(null)
   const [dimensions, setDimensions] = useState({ scale: 1, height: 1056 })
@@ -104,10 +106,12 @@ export function ResumePreview({ profile, blocks, formatting, onRemoveBlock, onMo
   }, [])
 
   return (
+    <>
+    {activeBlock && <p className="drag-placement-hint" role="status"><Icon name="grip" size={18} /> Drop in the highlighted {blockLabels[activeBlock.type]} section.</p>}
     <div ref={viewportRef} className="resume-preview-viewport" style={{ height: dimensions.height }}>
-    <article ref={setPageRef} className={`resume-page resume-document ${isDropTarget ? 'is-page-drop-target' : ''}`} style={{ ...resumeStyles(formatting), transform: `scale(${dimensions.scale})` }} aria-label="Resume preview">
+    <article ref={setPageRef} className={`resume-page resume-document ${isDropTarget ? 'is-page-drop-target' : ''}`} style={{ ...resumeStyles(formatting), '--preview-scale': dimensions.scale, transform: `scale(${dimensions.scale})` } as CSSProperties} aria-label="Resume preview">
       <ResumeHeader profile={profile} />
-      {(['education', 'experience', 'project', 'skills'] as const).map((type) => {
+      {sectionOrder.map((type) => {
         const sectionBlocks = blocks.filter((block) => block.type === type)
         if (sectionBlocks.length === 0 && activeBlock?.type !== type) return null
         return (
@@ -117,5 +121,6 @@ export function ResumePreview({ profile, blocks, formatting, onRemoveBlock, onMo
       {blocks.length === 0 && !activeBlock && <div className="empty-resume"><Icon name="blocks" size={32} /><h3>Start with a building block.</h3><p>Drag a block from your library, or click its card to add it here.</p></div>}
     </article>
     </div>
+    </>
   )
 }
