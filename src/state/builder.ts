@@ -17,6 +17,7 @@ export interface BuilderState {
 }
 
 export type BuilderAction =
+  | { type: 'clearWorkspace' }
   | { type: 'toggleBlock'; id: string }
   | { type: 'selectPreset'; id: string }
   | { type: 'saveBlock'; block: ResumeBlock; includeInResume: boolean }
@@ -65,6 +66,8 @@ function removeFromResume(state: BuilderState, id: string): BuilderState {
 
 export function builderReducer(state: BuilderState, action: BuilderAction): BuilderState {
   switch (action.type) {
+    case 'clearWorkspace':
+      return createInitialState()
     case 'loadSampleData': {
       const sample = createSampleData()
       const newBlocks = sample.blocks.filter((block) => !state.blocks.some((item) => item.id === block.id) && !state.resumeBlocks.some((item) => item.id === block.id))

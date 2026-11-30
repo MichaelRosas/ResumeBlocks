@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import { builderReducer } from './builder'
 import type { BuilderState } from './builder'
-import { loadWorkspace, saveWorkspace } from './workspaceStorage'
+import { clearSavedWorkspace, loadWorkspace, saveWorkspace } from './workspaceStorage'
 import type { SaveStatus } from './workspaceStorage'
 
 export function useWorkspace() {
@@ -34,5 +34,16 @@ export function useWorkspace() {
     : saveFailed ? 'error'
       : lastSavedState === state ? 'saved' : 'saving'
 
-  return { state, dispatch, saveStatus, loadIssue, retrySave, replaceSavedWorkspace }
+  function clearWorkspace(): boolean {
+    // Remove the persisted copy first so a failed deletion cannot appear
+    // successful and bring old data back on the next visit.
+    if (!clearSavedWorkspace()) return false
+    dispatch({ type: 'clearWorkspace' })
+    setLoadIssue(null)
+    setSaveFailed(false)
+    setLastSavedState(null)
+    return true
+  }
+
+  return { state, dispatch, saveStatus, loadIssue, retrySave, replaceSavedWorkspace, clearWorkspace }
 }

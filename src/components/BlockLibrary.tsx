@@ -20,9 +20,19 @@ interface BlockLibraryProps {
   onManagePreset: (preset: ResumePreset) => void
   onLoadSampleData: () => void
   canLoadSampleData: boolean
+  onCreatePreset: () => void
+  onUpdatePreset: () => void
+  onRestorePreset: () => void
+  canUpdatePreset: boolean
+  onClearWorkspace: () => void
 }
 
-export function BlockLibrary({ blocks, selectedIds, presets, activePresetId, onToggleBlock, onSelectPreset, onCreateBlock, onEditBlock, draggingFromResume, onManagePreset, onLoadSampleData, canLoadSampleData }: BlockLibraryProps) {
+export function BlockLibrary({
+  blocks, selectedIds, presets, activePresetId, onToggleBlock, onSelectPreset,
+  onCreateBlock, onEditBlock, draggingFromResume, onManagePreset,
+  onLoadSampleData, canLoadSampleData, onCreatePreset, onUpdatePreset,
+  onRestorePreset, canUpdatePreset, onClearWorkspace,
+}: BlockLibraryProps) {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState<BlockSort>('date-desc')
   const { ref, isDropTarget } = useDroppable({
@@ -68,6 +78,11 @@ export function BlockLibrary({ blocks, selectedIds, presets, activePresetId, onT
 
       <section className="presets" aria-labelledby="presets-heading">
         <div className="library-heading"><h2 id="presets-heading">Saved presets</h2><span className="count">{presets.length}</span></div>
+        <div className="preset-save-actions">
+          <button type="button" className="primary-button" onClick={onCreatePreset}><Icon name="plus" size={16} /> Save as new</button>
+          <button type="button" className="secondary-button" disabled={!canUpdatePreset} onClick={onUpdatePreset}>Update preset</button>
+        </div>
+        <p className="preset-save-help">Draft changes save automatically. Update a preset to replace its saved version.</p>
         <div className="preset-list">
           {presets.map((preset) => <div key={preset.id} className="preset-row">
             <button type="button" className={`preset ${preset.id === activePresetId ? 'is-active' : ''}`} aria-pressed={preset.id === activePresetId} onClick={() => onSelectPreset(preset)}><Icon name="file" size={20} /><span><strong>{preset.name}</strong><small>{preset.description || `${preset.blocks.length} blocks`}</small></span></button>
@@ -75,7 +90,12 @@ export function BlockLibrary({ blocks, selectedIds, presets, activePresetId, onT
           </div>)}
           {presets.length === 0 && <p className="no-results">No saved presets yet. Use Save as new to keep this resume.</p>}
         </div>
+        <button className="reset-button" type="button" disabled={!canUpdatePreset} onClick={onRestorePreset}><Icon name="reset" size={15} /> Restore saved preset</button>
+      </section>
+      <section className="workspace-data" aria-labelledby="workspace-data-heading">
+        <div className="library-heading"><h2 id="workspace-data-heading">Workspace</h2></div>
         {canLoadSampleData && <button type="button" className="sample-data-button" onClick={() => { setSearch(''); onLoadSampleData() }}><Icon name="file" size={15} /> Load sample data</button>}
+        <button className="clear-workspace-button" type="button" onClick={onClearWorkspace}>Clear all data</button>
       </section>
     </aside>
   )

@@ -6,6 +6,7 @@ import { BlockEditor } from './components/BlockEditor'
 import { ExportDialog } from './components/ExportDialog'
 import { BlockLibrary } from './components/BlockLibrary'
 import { BuilderTools } from './components/BuilderTools'
+import { ClearWorkspaceDialog } from './components/ClearWorkspaceDialog'
 import { Icon } from './components/Icon'
 import { ProfileEditor } from './components/ProfileEditor'
 import { PresetEditor } from './components/PresetEditor'
@@ -26,10 +27,11 @@ type Editor = { type: 'block'; block: ResumeBlock | null } | { type: 'profile' }
   | { type: 'preset'; preset: ResumePreset | null }
   | { type: 'export' }
   | { type: 'tailor' }
+  | { type: 'clear-workspace' }
   | { type: 'switch-preset'; target: ResumePreset; restore: boolean } | null
 
 export default function App() {
-  const { state, dispatch, saveStatus, loadIssue, retrySave, replaceSavedWorkspace } = useWorkspace()
+  const { state, dispatch, saveStatus, loadIssue, retrySave, replaceSavedWorkspace, clearWorkspace } = useWorkspace()
   const [announcement, setAnnouncement] = useState('')
   const [editor, setEditor] = useState<Editor>(null)
   const [activeDrag, setActiveDrag] = useState<{ block: ResumeBlock; fromResume: boolean } | null>(null)
@@ -158,6 +160,11 @@ export default function App() {
         onEditBlock={(block) => setEditor({ type: 'block', block })}
         draggingFromResume={activeDrag?.fromResume ?? false}
         onManagePreset={(preset) => setEditor({ type: 'preset', preset })}
+        onCreatePreset={() => setEditor({ type: 'preset', preset: null })}
+        onUpdatePreset={updatePreset}
+        canUpdatePreset={!!activePreset && state.modified}
+        onRestorePreset={() => { if (activePreset) setEditor({ type: 'switch-preset', target: activePreset, restore: true }) }}
+        onClearWorkspace={() => setEditor({ type: 'clear-workspace' })}
         canLoadSampleData={!samplePresetIds.every((id) => state.presets.some((preset) => preset.id === id))}
         onLoadSampleData={() => {
           dispatch({ type: 'loadSampleData' })
@@ -198,11 +205,7 @@ export default function App() {
             onMoveSection={moveSection}
             formatting={state.formatting}
             onFormattingChange={(formatting) => dispatch({ type: 'setFormatting', formatting })}
-            onReset={() => { if (activePreset) setEditor({ type: 'switch-preset', target: activePreset, restore: true }) }}
             onEditProfile={() => setEditor({ type: 'profile' })}
-            onCreatePreset={() => setEditor({ type: 'preset', preset: null })}
-            onUpdatePreset={updatePreset}
-            canUpdatePreset={!!activePreset && state.modified}
             onExport={() => setEditor({ type: 'export' })}
             canExport={selectedBlocks.length > 0 && !activeDrag}
             onTailor={() => setEditor({ type: 'tailor' })}
@@ -221,6 +224,16 @@ export default function App() {
         />
       )}
       {editor?.type === 'profile' && <ProfileEditor profile={state.profile} onSave={saveProfile} onClose={() => setEditor(null)} />}
+      {editor?.type === 'clear-workspace' && <ClearWorkspaceDialog
+        onClear={() => {
+          if (!clearWorkspace()) return false
+          setEditor(null)
+          setActiveDrag(null)
+          setAnnouncement('All workspace data cleared. You can start a new resume.')
+          return true
+        }}
+        onClose={() => setEditor(null)}
+      />}
       {editor?.type === 'export' && <ExportDialog fit={pageFit} pageMargin={state.formatting.pageMargin} onPrint={() => window.print()} onClose={() => setEditor(null)} />}
       {editor?.type === 'tailor' && <TailoringDialog
         blocks={[...selectedBlocks, ...state.blocks.filter((block) => !state.selectedIds.includes(block.id))]}

@@ -212,3 +212,12 @@ export function saveWorkspace(state: BuilderState): boolean {
     return false
   }
 }
+
+export function clearSavedWorkspace(): boolean {
+  try {
+    window.localStorage.removeItem(WORKSPACE_STORAGE_KEY)
+    return true
+  } catch {
+    return false
+  }
+}
