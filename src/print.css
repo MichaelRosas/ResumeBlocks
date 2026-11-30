@@ -1,5 +1,6 @@
 /* One Letter-sized document layout for the builder, measurement, and PDF. */
 .print-output { position: fixed; top: 0; left: -10000px; width: 8.5in; visibility: hidden; pointer-events: none; }
+.auto-fit-measurement { position: fixed; top: 0; left: -10000px; width: 8.5in; visibility: hidden; pointer-events: none; }
 .resume-preview-viewport { position: relative; width: 100%; max-width: 816px; margin: 0 auto; }
 .resume-preview-viewport > .resume-page { position: absolute; top: 0; left: 0; transform-origin: top left; }
 

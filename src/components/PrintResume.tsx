@@ -1,20 +1,19 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect } from 'react'
+import type { RefObject } from 'react'
 import type { BlockType, ResumeBlock, ResumeFormatting, ResumeProfile } from '../types'
 import { ResumeDocument } from './ResumeDocument'
+import { LETTER_HEIGHT_PX } from '../state/autoFit'
 
 export type PageFit = 'measuring' | 'fits' | 'overflow'
 
-// The shared document includes its selected page margins during measurement.
-const LETTER_HEIGHT_PX = 11 * 96
-
-export function PrintResume({ profile, blocks, formatting, sectionOrder, onPageFitChange }: {
+export function PrintResume({ profile, blocks, formatting, sectionOrder, onPageFitChange, documentRef }: {
   profile: ResumeProfile
   blocks: ResumeBlock[]
   formatting: ResumeFormatting
   sectionOrder: BlockType[]
   onPageFitChange: (fit: PageFit) => void
+  documentRef: RefObject<HTMLElement | null>
 }) {
-  const documentRef = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
     let active = true
@@ -33,7 +32,7 @@ export function PrintResume({ profile, blocks, formatting, sectionOrder, onPageF
       observer?.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [profile, blocks, formatting, sectionOrder, onPageFitChange])
+  }, [profile, blocks, formatting, sectionOrder, onPageFitChange, documentRef])
 
   return <div className="print-output">
     <style media="print">{`@page { size: letter; margin: ${formatting.pageMargin}in; }`}</style>

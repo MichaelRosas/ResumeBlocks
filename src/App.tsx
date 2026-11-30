@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { DragDropProvider } from '@dnd-kit/react'
 import type { DragEndEvent } from '@dnd-kit/react'
 import { isSortable } from '@dnd-kit/react/sortable'
@@ -19,6 +19,7 @@ import { StorageNotice } from './components/StorageNotice'
 import { TailoringDialog } from './components/TailoringDialog'
 import { useWorkspace } from './state/useWorkspace'
 import { usePrintTitle } from './state/usePrintTitle'
+import { useAutoFit } from './state/useAutoFit'
 import type { BlockType, ResumeBlock, ResumePreset, ResumeProfile } from './types'
 import { blockLabels } from './types'
 import { samplePresetIds } from './data/sampleResume'
@@ -36,6 +37,13 @@ export default function App() {
   const [editor, setEditor] = useState<Editor>(null)
   const [activeDrag, setActiveDrag] = useState<{ block: ResumeBlock; fromResume: boolean } | null>(null)
   const [pageFit, setPageFit] = useState<PageFit>('measuring')
+  const printDocumentRef = useRef<HTMLElement>(null)
+  const autoFit = useAutoFit({
+    documentRef: printDocumentRef,
+    resumeKey: JSON.stringify([state.profile, state.resumeBlocks, state.selectedIds, state.sectionOrder, state.presetId]),
+    formatting: state.formatting,
+    onApply: (formatting) => dispatch({ type: 'setFormatting', formatting }),
+  })
   const activePreset = state.presets.find((preset) => preset.id === state.presetId)
   usePrintTitle(`${state.profile.name} - ${activePreset?.name ?? 'Resume'}`)
   const selectedBlocks = state.selectedIds.flatMap((id) => {
@@ -204,10 +212,12 @@ export default function App() {
             }}
             onMoveSection={moveSection}
             formatting={state.formatting}
+            autoFit={autoFit}
+            canAutoFit={selectedBlocks.length > 0 && !activeDrag}
             onFormattingChange={(formatting) => dispatch({ type: 'setFormatting', formatting })}
             onEditProfile={() => setEditor({ type: 'profile' })}
             onExport={() => setEditor({ type: 'export' })}
-            canExport={selectedBlocks.length > 0 && !activeDrag}
+            canExport={selectedBlocks.length > 0 && !activeDrag && !autoFit.busy}
             onTailor={() => setEditor({ type: 'tailor' })}
             canTailor={(state.blocks.length > 0 || selectedBlocks.length > 0) && !activeDrag}
           />
@@ -268,7 +278,7 @@ export default function App() {
         onClose={() => setEditor(null)}
       />}
     </div>
-    <PrintResume profile={state.profile} blocks={selectedBlocks} formatting={state.formatting} sectionOrder={state.sectionOrder} onPageFitChange={setPageFit} />
+    <PrintResume profile={state.profile} blocks={selectedBlocks} formatting={state.formatting} sectionOrder={state.sectionOrder} onPageFitChange={setPageFit} documentRef={printDocumentRef} />
     </DragDropProvider>
   )
 }
