@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { EditorDialog } from './EditorDialog'
-import { MAX_JOB_DESCRIPTION, orderBySection, parseTailoringRequest, parseTailoringResult } from '../tailoring'
+import { MAX_JOB_DESCRIPTION, orderBySection, parseTailoringRequest, parseTailoringResult, tailoringBlocks } from '../tailoring'
 import type { TailoringResult } from '../tailoring'
 import { blockLabels } from '../types'
 import type { BlockType, ResumeBlock } from '../types'
@@ -33,7 +33,7 @@ export function TailoringDialog({ blocks, currentBlocks, sectionOrder, onApply, 
     event.preventDefault()
     setError('')
     let request
-    try { request = parseTailoringRequest({ jobDescription: description, blocks: candidates, selectedIds: current.map((block) => block.id) }) }
+    try { request = parseTailoringRequest({ jobDescription: description, blocks: tailoringBlocks(candidates), selectedIds: current.map((block) => block.id) }) }
     catch (issue) { setError(issue instanceof Error ? issue.message : 'Check the job description.'); return }
     const controller = new AbortController()
     requestRef.current = controller
@@ -131,7 +131,7 @@ export function TailoringDialog({ blocks, currentBlocks, sectionOrder, onApply, 
                       <label className="checkbox-field"><input type="checkbox" checked={checked} onChange={() => setIncluded((ids) => checked ? ids.filter((id) => id !== block.id) : [...ids, block.id])} /><strong>{block.title}</strong></label>
                       <span className="tailoring-badge">{note ? 'Suggested' : 'Other available block'} · {wasIncluded ? 'In current resume' : 'From library'}</span>
                       <p>{note?.reason ?? 'Not selected by AI. Include it if it adds relevant context.'}</p>
-                      <details><summary>View original text</summary><p>{block.subtitle}{block.date ? ` · ${block.date}` : ''}</p><ResumeBlockBody block={block} /></details>
+                      <details><summary>View included text</summary><p>{block.subtitle}{block.date ? ` · ${block.date}` : ''}</p><ResumeBlockBody block={block} /></details>
                     </div>
                   })}</fieldset>
                 })}

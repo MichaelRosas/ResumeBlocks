@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import type { BlockType, ResumeBlock, ResumeFormatting, ResumeProfile } from '../types'
-import { blockLabels, getBlockContentFormat } from '../types'
+import { blockLabels, getBlockContentFormat, getVisibleBullets } from '../types'
 import { resumeStyles } from './resumeStyles'
 
 export function ResumeHeader({ profile }: { profile: ResumeProfile }) {
@@ -16,10 +16,11 @@ export function ResumeHeader({ profile }: { profile: ResumeProfile }) {
 }
 
 export function ResumeBlockBody({ block }: { block: ResumeBlock }) {
-  if (!block.bullets.length) return null
+  const bullets = getVisibleBullets(block)
+  if (!bullets.length) return null
   return getBlockContentFormat(block) === 'paragraphs'
-    ? <div className={`resume-paragraphs${block.type === 'skills' ? ' resume-skills' : ''}`}>{block.bullets.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-    : <ul>{block.bullets.map((bullet, index) => <li key={index}>{bullet}</li>)}</ul>
+    ? <div className={`resume-paragraphs${block.type === 'skills' ? ' resume-skills' : ''}`}>{bullets.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+    : <ul>{bullets.map((bullet, index) => <li key={index}>{bullet}</li>)}</ul>
 }
 
 export function ResumeBlockContent({ block }: { block: ResumeBlock }) {

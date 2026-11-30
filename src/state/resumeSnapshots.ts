@@ -3,7 +3,7 @@ import { sameFormatting, standardFormatting } from '../formatting.js'
 import { defaultSectionOrder, getBlockContentFormat } from '../types.js'
 
 export function copyBlock(block: ResumeBlock): ResumeBlock {
-  return { ...block, bullets: [...block.bullets] }
+  return { ...block, bullets: [...block.bullets], ...(block.excludedBulletIndices === undefined ? {} : { excludedBulletIndices: [...block.excludedBulletIndices] }) }
 }
 
 export function captureResume(state: {
@@ -36,7 +36,8 @@ export function hasPresetChanges(snapshot: ResumeSnapshot, preset: ResumePreset 
       || block.subtitle !== saved.subtitle || block.date !== saved.date
       || getBlockContentFormat(block) !== getBlockContentFormat(saved)
       || block.bullets.length !== saved.bullets.length
-      || block.bullets.some((bullet, bulletIndex) => bullet !== saved.bullets[bulletIndex])
+      || block.bullets.some((bullet, bulletIndex) => bullet !== saved.bullets[bulletIndex]
+        || !!block.excludedBulletIndices?.includes(bulletIndex) !== !!saved.excludedBulletIndices?.includes(bulletIndex))
   })
 }
 

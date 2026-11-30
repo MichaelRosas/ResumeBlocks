@@ -15,7 +15,19 @@ export interface ResumeBlock {
   subtitle: string
   date?: string
   bullets: string[]
+  excludedBulletIndices?: number[]
   contentFormat?: BlockContentFormat
+}
+
+export function isExcludedBulletIndices(value: unknown, itemCount: number): value is number[] | undefined {
+  return value === undefined || (Array.isArray(value)
+    && new Set(value).size === value.length
+    && value.every((index) => Number.isInteger(index) && index >= 0 && index < itemCount))
+}
+
+export function getVisibleBullets(block: Pick<ResumeBlock, 'bullets' | 'excludedBulletIndices'>): string[] {
+  const excluded = new Set(block.excludedBulletIndices)
+  return block.bullets.filter((_, index) => !excluded.has(index))
 }
 
 export function getBlockContentFormat(block: Pick<ResumeBlock, 'type' | 'contentFormat'>): BlockContentFormat {

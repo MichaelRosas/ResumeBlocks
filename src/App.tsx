@@ -165,7 +165,7 @@ export default function App() {
         onToggleBlock={toggleBlock}
         onSelectPreset={selectPreset}
         onCreateBlock={() => setEditor({ type: 'block', block: null })}
-        onEditBlock={(block) => setEditor({ type: 'block', block })}
+        onEditBlock={(block) => setEditor({ type: 'block', block: state.resumeBlocks.find((item) => item.id === block.id) ?? block })}
         draggingFromResume={activeDrag?.fromResume ?? false}
         onManagePreset={(preset) => setEditor({ type: 'preset', preset })}
         onCreatePreset={() => setEditor({ type: 'preset', preset: null })}

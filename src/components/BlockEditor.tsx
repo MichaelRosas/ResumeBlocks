@@ -27,7 +27,7 @@ export function BlockEditor({ block, included, onSave, onDelete, onClose }: Bloc
   const [date, setDate] = useState(block?.date ?? '')
   const [contentFormat, setContentFormat] = useState<BlockContentFormat | undefined>(block?.contentFormat)
   const [bullets, setBullets] = useState(() => (block?.bullets.length ? block.bullets : [''])
-    .map((text) => ({ id: crypto.randomUUID(), text })))
+    .map((text, index) => ({ id: crypto.randomUUID(), text, included: !block?.excludedBulletIndices?.includes(index) })))
   const [includeInResume, setIncludeInResume] = useState(included)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState('')
@@ -43,13 +43,16 @@ export function BlockEditor({ block, included, onSave, onDelete, onClose }: Bloc
       event.currentTarget.querySelector<HTMLInputElement>('[name="title"]')?.focus()
       return
     }
+    const items = bullets.map((bullet) => ({ ...bullet, text: bullet.text.trim() })).filter((bullet) => bullet.text)
+    const excludedBulletIndices = items.flatMap((bullet, index) => bullet.included ? [] : [index])
     onSave({
       id: block?.id ?? crypto.randomUUID(),
       type,
       title: title.trim(),
       subtitle: subtitle.trim(),
       date: type === 'skills' ? undefined : date.trim() || undefined,
-      bullets: bullets.map((bullet) => bullet.text.trim()).filter(Boolean),
+      bullets: items.map((bullet) => bullet.text),
+      ...(excludedBulletIndices.length ? { excludedBulletIndices } : {}),
       contentFormat: format,
     }, includeInResume)
   }
@@ -97,17 +100,24 @@ export function BlockEditor({ block, included, onSave, onDelete, onClose }: Bloc
           <fieldset className="bullet-fields">
             <legend>{format === 'bullets' ? 'Bullet points' : type === 'skills' ? 'Skill lines' : 'Paragraphs'}</legend>
             <p className="field-help">{format === 'bullets' ? 'Describe what you did, built, or learned. Blank points are omitted.' : type === 'skills' ? 'Use a line for each group, such as Languages or Tools.' : 'Write normal text without bullet points. Line breaks are preserved.'}</p>
+            <p className="field-help">Uncheck an item to leave it out of the resume without deleting it.</p>
             {bullets.map((bullet, index) => (
               <div className="bullet-field" key={bullet.id}>
-                <label className="form-field">
-                  {itemLabel} {index + 1}
-                  <textarea
-                    rows={format === 'paragraphs' ? 4 : 2}
-                    maxLength={1000}
-                    value={bullet.text}
-                    onChange={(event) => setBullets((current) => current.map((item) => item.id === bullet.id ? { ...item, text: event.target.value } : item))}
-                  />
-                </label>
+                <div className="bullet-entry">
+                  <label className="form-field">
+                    {itemLabel} {index + 1}
+                    <textarea
+                      rows={format === 'paragraphs' ? 4 : 2}
+                      maxLength={1000}
+                      value={bullet.text}
+                      onChange={(event) => setBullets((current) => current.map((item) => item.id === bullet.id ? { ...item, text: event.target.value } : item))}
+                    />
+                  </label>
+                  <label className="checkbox-field content-item-toggle">
+                    <input type="checkbox" aria-label={`Include ${itemLabel.toLowerCase()} ${index + 1} in resume`} checked={bullet.included} onChange={(event) => setBullets((current) => current.map((item) => item.id === bullet.id ? { ...item, included: event.target.checked } : item))} />
+                    {bullet.included ? 'Include in resume' : 'Excluded from resume'}
+                  </label>
+                </div>
                 <button
                   type="button"
                   className="icon-button bullet-remove"
@@ -119,7 +129,7 @@ export function BlockEditor({ block, included, onSave, onDelete, onClose }: Bloc
             <button
               type="button"
               className="text-button"
-              onClick={() => setBullets((current) => [...current, { id: crypto.randomUUID(), text: '' }])}
+              onClick={() => setBullets((current) => [...current, { id: crypto.randomUUID(), text: '', included: true }])}
             ><Icon name="plus" size={16} /> {format === 'bullets' ? 'Add bullet point' : type === 'skills' ? 'Add skill line' : 'Add paragraph'}</button>
           </fieldset>
 

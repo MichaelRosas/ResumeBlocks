@@ -1,4 +1,4 @@
-import { blockLabels, defaultSectionOrder, isSectionOrder } from '../types.js'
+import { blockLabels, defaultSectionOrder, isExcludedBulletIndices, isSectionOrder } from '../types.js'
 import type { ResumeBlock, ResumePreset, ResumeProfile } from '../types.js'
 import { formattingFromCompact, isFormatting } from '../formatting.js'
 import { createInitialState, markPresetChanges } from './builder.js'
@@ -38,6 +38,7 @@ function isBlock(value: unknown): value is ResumeBlock {
     && (value.date === undefined || typeof value.date === 'string')
     && (value.contentFormat === undefined || value.contentFormat === 'bullets' || value.contentFormat === 'paragraphs')
     && isStringArray(value.bullets)
+    && isExcludedBulletIndices(value.excludedBulletIndices, value.bullets.length)
 }
 
 function isProfile(value: unknown): value is ResumeProfile {

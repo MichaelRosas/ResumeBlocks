@@ -151,6 +151,8 @@ h1, h2, h3, h4, p { margin: 0; }
 .field-help { margin: 7px 0 13px; font-size: 12px; line-height: 1.7; color: #6d8496; }
 .bullet-field { display: flex; align-items: start; gap: 9px; margin-top: 13px; }
 .bullet-field .form-field { flex: 1; }
+.bullet-entry { flex: 1; min-width: 0; }
+.content-item-toggle { margin-top: 8px; font-size: 14px; cursor: pointer; }
 .bullet-remove { margin-top: 26px; }
 .text-button { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #2673b8; font-size: 12px; font-weight: 600; border: 0; padding: 8px 2px; margin-top: 9px; }
 .text-button:hover { color: #184f82; }

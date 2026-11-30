@@ -1,8 +1,15 @@
-import { defaultSectionOrder } from './types.js'
+import { defaultSectionOrder, getVisibleBullets } from './types.js'
 import type { BlockType, ResumeBlock } from './types.js'
 
 export const MAX_JOB_DESCRIPTION = 12_000
 export const sectionOrder = defaultSectionOrder
+
+export function tailoringBlocks(blocks: ResumeBlock[]): ResumeBlock[] {
+  return blocks.map((block) => {
+    const { excludedBulletIndices: _excluded, ...content } = block
+    return { ...content, bullets: getVisibleBullets(block) }
+  })
+}
 
 export interface TailoringRequest {
   jobDescription: string
